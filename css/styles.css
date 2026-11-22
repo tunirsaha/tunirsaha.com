@@ -607,7 +607,7 @@ body.menu-open .mmenu{ transform:translateY(0); }
   .live{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.2rem; }
   .lab{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.2rem; }
   .acc__hd{ grid-template-columns:1.2fr 1.6fr 110px 1fr auto; grid-template-areas:"yr role co loc ico"; gap:1.5rem; align-items:center; }
-  .acc__yr{ justify-self:start; } .acc__loc{ align-self:center; }
+  .acc__yr{ justify-self:start; white-space:nowrap; } .acc__loc{ align-self:center; }
   /* roles that wrap to two lines must still start on the same baseline as
      single-line ones — centring made row 3/4 sit lower than the rest */
   .acc__role{ align-self:start; }

@@ -578,10 +578,10 @@
     const years = Array.from({ length: now - 2019 + 1 }, (_, i) => String(now - i));
     const render = async year => {
       total.textContent = '…';
-      try {
-        const data = await getJSON(`https://github-contributions-api.jogruber.de/v4/${GITHUB_USER}?y=${year}`);
-        const days = data.contributions || [];
-        if (!days.length) throw new Error('empty');
+      /* last good response per year is kept, so a rate-limited or down API shows
+         the previous graph instead of an empty panel */
+      const key = 'gh-' + year;
+      const draw = days => {
         grid.innerHTML = '';
         /* pad to weekday of first datapoint so columns align with real weeks */
         const offset = new Date(days[0].date + 'T00:00:00').getDay();
@@ -598,7 +598,15 @@
         [...grid.children].forEach((c, i) => { c.style.animationDelay = Math.floor(i / 7) * 14 + 'ms'; });
         grid.setAttribute('aria-label', `GitHub contribution graph, ${year}`);
         countTo(total, sum, { dur: 1400, fmt: v => `${v.toLocaleString()} contributions / ${year}` });
+      };
+      try {
+        const data = await getJSON(`https://github-contributions-api.jogruber.de/v4/${GITHUB_USER}?y=${year}`);
+        const days = data.contributions || [];
+        if (!days.length) throw new Error('empty');
+        draw(days);
+        try { localStorage.setItem(key, JSON.stringify(days)); } catch (e) {}
       } catch (e) {
+        try { const c = JSON.parse(localStorage.getItem(key)); if (c && c.length) return draw(c); } catch (e2) {}
         total.textContent = 'graph unavailable';
         grid.innerHTML = '<span class="sig__err mono">Couldn\'t reach GitHub - view profile ↗</span>';
       }
