@@ -66,7 +66,7 @@ broken=0
 while IFS= read -r ref; do
   [[ -e "${ref#/}" ]] || { echo "  BROKEN REF in index.html: $ref" >&2; broken=1; }
 done < <(grep -oE '(href|src)="[^"#]+"' index.html \
-         | sed -E 's/^(href|src)="//; s/"$//' \
+         | sed -E 's/^(href|src)="//; s/"$//; s/\?.*$//' \
          | grep -vE '^(https?:|mailto:|tel:|data:|//)' \
          | sort -u)
 [[ $broken -eq 0 ]] || { echo "aborting — fix the references first." >&2; exit 1; }
