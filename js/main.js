@@ -8,7 +8,7 @@
   /* ── CONFIG - drop your handles here ── */
   const GITHUB_USER = 'tunirsaha';
   const LEETCODE_USER = 'sahatunir';
-  const LICHESS_USER = 'tunirsaha';
+  const LICHESS_USER = 'tunir';
 
   const $  = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
