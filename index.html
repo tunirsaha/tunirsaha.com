@@ -85,16 +85,18 @@
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/archivo-black-latin.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/space-grotesk-latin.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/jetbrains-mono-latin.woff2" crossorigin />
-  <link rel="stylesheet" href="/css/styles.css?v=20261122a" />
+  <link rel="stylesheet" href="/css/styles.css?v=20261130i" />
   <!-- defer, in head: the parser starts fetching this during HTML parse instead
        of at the closing </body>, but still runs it after the document is parsed
        and before DOMContentLoaded — identical timing guarantees to the sync tag
        it replaces, minus the serial download. -->
   <!-- GSAP 3.12.5 + ScrollTrigger, from cdnjs. optional: if they fail to load the
        page falls back to the CSS/IntersectionObserver reveals in js/main.js. -->
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-  <script src="/js/main.js?v=20261130a" defer></script>
+  <script src="/js/main.js?v=20261130h" defer></script>
+  <script src="/js/agents.js?v=12" defer></script>
   <script>
     /* set theme + js flag pre-paint to avoid flash / stranded content */
     (function(){var d=document.documentElement;d.classList.add('js');
@@ -540,14 +542,6 @@
       </a>
     </section>
 
-    <!-- ═══ TICKER ═══ -->
-    <div class="ticker" aria-hidden="true">
-      <div class="ticker__track" data-marquee>
-        <span>WEB APPS</span><i>/</i><span>MICRO-FRONTENDS</span><i>/</i><span>DASHBOARDS</span><i>/</i><span>REST APIS</span><i>/</i><span>MOBILE</span><i>/</i><span>CLOUD</span><i>/</i><span>REALTIME &amp; IOT</span><i>/</i><span>ARCHITECTURE</span>
-        <span>WEB APPS</span><i>/</i><span>MICRO-FRONTENDS</span><i>/</i><span>DASHBOARDS</span><i>/</i><span>REST APIS</span><i>/</i><span>MOBILE</span><i>/</i><span>CLOUD</span><i>/</i><span>REALTIME &amp; IOT</span><i>/</i><span>ARCHITECTURE</span>
-      </div>
-    </div>
-
     <!-- ═══ 01 WHAT I BUILD - capabilities + full stack ═══ -->
     <section class="block block--alt" id="arsenal">
       <div class="block__head">
@@ -805,7 +799,7 @@
         <h2 class="block__title" data-reveal>MY<br><span class="block__title-2">LAB</span></h2>
         <span class="block__meta mono">04 / SIDE PROJECTS<br>ALL LIVE · GO POKE THEM</span>
       </div>
-      <p class="lab__note">Things I build outside client work. All of these are live - flip a card for the detail, then go use it.</p>
+      <p class="lab__note">Things I build outside client work.</p>
       <!--
         ✎ TO ADD A PROJECT: copy one <div class="exp" data-card> below and change the text and href.
         Queued: Parcel - https://parcel.societykit.in/

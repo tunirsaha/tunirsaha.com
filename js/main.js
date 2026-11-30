@@ -217,60 +217,6 @@
       countTo(el, +el.dataset.count, { pad: +(el.dataset.pad || 0), suffix: el.dataset.suffix || '' }));
   }
 
-  /* ── ticker: drifts left on its own, speeds up with page scroll, and can be
-        grabbed. let go mid-swipe and it keeps its momentum, then eases back to
-        the drift. it leans (skew) in the direction it is moving, by its speed ── */
-  function initMarquee() {
-    const track = $('[data-marquee]'); if (!track) return;
-    const rail = track.parentElement;
-    const BASE = 80, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-    let w = 0, x = 0, v = -BASE, last = performance.now();
-    let dragging = false, hover = false, px = 0, pt = 0, pv = 0;
-    const measure = () => { w = track.scrollWidth / 2; };
-    measure();
-    addEventListener('resize', measure);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
-
-    const tick = t => {
-      const dt = Math.min((t - last) / 1000, .05); last = t;
-      if (!dragging) {
-        /* velocity eases toward the drift (0 while hovered); k sets how long a fling lasts */
-        const target = hover ? 0 : -BASE * boost;
-        v += (target - v) * (1 - Math.exp(-dt * 1.4));
-        x += v * dt;
-      }
-      boost = lerp(boost, 1, .04);
-      if (w) x = -((((-x) % w) + w) % w);
-      const sk = clamp(-(v + BASE) * .006, -8, 8);
-      track.style.transform = `translate3d(${x}px,0,0) skewX(${sk}deg)`;
-      requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-
-    rail.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; });
-    rail.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hover = false; });
-    rail.addEventListener('pointerdown', e => {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      dragging = true; px = e.clientX; pt = performance.now(); pv = 0; v = 0;
-      rail.setPointerCapture(e.pointerId);
-    });
-    rail.addEventListener('pointermove', e => {
-      if (!dragging) return;
-      const now = performance.now(), dx = e.clientX - px, dt = (now - pt) / 1000;
-      x += dx;
-      if (dt > 0) pv = lerp(pv, dx / dt, .4);   /* smoothed release velocity, px/s */
-      px = e.clientX; pt = now;
-    });
-    const release = () => {
-      if (!dragging) return;
-      dragging = false;
-      /* a pause before letting go means no fling */
-      v = performance.now() - pt > 90 ? 0 : clamp(pv, -4500, 4500);
-    };
-    rail.addEventListener('pointerup', release);
-    rail.addEventListener('pointercancel', release);
-  }
-
   /* ── mission log accordion (height tween via CSS transition) ── */
   function initAccordion() {
     const items = $$('[data-acc]'); if (!items.length) return;
@@ -311,6 +257,13 @@
     if (!art || !cv || !wide.matches) return;
     const cache = {};
     let run = 0;
+    /* keep the photo hidden from first paint until the dots (or the fallback) take over,
+       so it never flashes before the layout pass */
+    art.classList.add('is-hold');
+    const unhold = () => art.classList.remove('is-hold');
+    new MutationObserver((m, o) => { if (art.classList.contains('is-assembling')) { unhold(); o.disconnect(); } })
+      .observe(art, { attributes: true, attributeFilter: ['class'] });
+    setTimeout(unhold, 8000); // never leave it hidden if assembly fails
 
     /* decode once per file: RGBA pixels of the native 900x1040 PNG */
     const load = src => cache[src] || (cache[src] = new Promise((ok, no) => {
@@ -431,12 +384,20 @@
         if (document.body.classList.contains('booted')) { o.disconnect(); fn(); }
       }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     };
-    whenBooted(() => { assemble().catch(() => {}); });
+    /* warm the photo's download + decode now, under the loader, so the dots start the moment the wireframe ends */
+    const s0 = $(document.documentElement.getAttribute('data-theme') === 'dark' ? '.hero__art-dark source' : '.hero__art picture:not(.hero__art-dark) source');
+    if (s0) load(s0.getAttribute('srcset')).catch(() => {});
+    /* first load: a wireframe of the portrait box is laid out first (Sonnet 5.5), then the dots assemble */
+    whenBooted(() => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { assemble().catch(unhold); return; }
+      art.classList.add('is-laying');
+      setTimeout(() => { art.classList.remove('is-laying'); assemble().catch(unhold); }, 500);
+    });
     new MutationObserver(() => { assemble().catch(() => {}); })
       .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   }
 
-  /* ── lab cards: each card flips in place to show its detail on the back.
+  /* ── lab cards: each card slides its detail in from the right (push); close slides it back.
         the faces are inert while hidden, so only the visible face is reachable ── */
   function initFlip() {
     $$('[data-card]').forEach(card => {
@@ -448,8 +409,8 @@
         front.toggleAttribute('inert', on); back.toggleAttribute('inert', !on);
       };
       set(false);
-      open.addEventListener('click', () => { set(true); close.focus(); });
-      close.addEventListener('click', () => { set(false); open.focus(); });
+      open.addEventListener('click', () => { set(true); close.focus({ preventScroll: true }); });
+      close.addEventListener('click', () => { set(false); open.focus({ preventScroll: true }); });
     });
   }
 
@@ -715,7 +676,7 @@
   /* ── boot ── */
   function boot() {
     initTheme(); initNav(); initMenu();
-    initReveals(); initGsap(); initInteractive(); initMarquee(); initAccordion(); initFlip(); initCapTouch(); initPortrait();
+    initReveals(); initGsap(); initInteractive(); initAccordion(); initFlip(); initCapTouch(); initPortrait();
     initLoader(); initSys(); initConsoleNote();
     initGitHub(); initLeetCode(); initLichess(); initResume();
     /* hero facts count up on reveal */
