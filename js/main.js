@@ -8,7 +8,7 @@
   /* ── CONFIG - drop your handles here ── */
   const GITHUB_USER = 'tunirsaha';
   const LEETCODE_USER = 'sahatunir';
-  const CHESS_USER = 'tunirsaha';
+  const LICHESS_USER = 'tunirsaha';
 
   const $  = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
@@ -679,15 +679,15 @@
     settle();
   }
 
-  /* ── Chess.com ── */
-  async function initChess() {
-    const state = $('#chessState'), note = $('#chessNote');
-    if (!CHESS_USER || !state) return;
+  /* ── Lichess ── */
+  async function initLichess() {
+    const state = $('#lichessState'), note = $('#lichessNote');
+    if (!LICHESS_USER || !state) return;
     state.textContent = '…';
     try {
-      const d = await getJSON(`https://api.chess.com/pub/player/${CHESS_USER}/stats`);
-      const r = k => d[k] && d[k].last ? d[k].last.rating : null;
-      [['#chRapid', 'chess_rapid'], ['#chBlitz', 'chess_blitz'], ['#chBullet', 'chess_bullet']].forEach(([id, k]) => {
+      const d = await getJSON(`https://lichess.org/api/user/${LICHESS_USER}`);
+      const r = k => d.perfs && d.perfs[k] ? d.perfs[k].rating : null;
+      [['#liRapid', 'rapid'], ['#liBlitz', 'blitz'], ['#liBullet', 'bullet']].forEach(([id, k]) => {
         const el = $(id), v = r(k);
         v != null ? countTo(el, v) : el.textContent = '-';
       });
@@ -695,7 +695,7 @@
       if (note) note.style.display = 'none';
     } catch (e) {
       state.textContent = 'OFFLINE';
-      if (note) note.textContent = 'Chess.com unreachable right now.';
+      if (note) note.textContent = 'Lichess unreachable right now.';
     }
   }
 
@@ -717,7 +717,7 @@
     initTheme(); initNav(); initMenu();
     initReveals(); initGsap(); initInteractive(); initMarquee(); initAccordion(); initFlip(); initCapTouch(); initPortrait();
     initLoader(); initSys(); initConsoleNote();
-    initGitHub(); initLeetCode(); initChess(); initResume();
+    initGitHub(); initLeetCode(); initLichess(); initResume();
     /* hero facts count up on reveal */
     const facts = $('.hero__facts');
     if (facts) {

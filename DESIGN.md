@@ -181,7 +181,7 @@ No form inputs exist in the current build (contact is a `mailto:` link, not a fo
 ### Signature Components
 - **Boot loader:** Full-screen ink panel with a typed boot log, name, percentage counter and a fill bar; slides up on completion. The first impression and a proof-of-craft moment.
 - **System schematic (`.schem`):** An inline SVG FRONTEND → BACKEND → HARDWARE loop with animated dashed flow lines and a pulsing node — visualizes the "one person, whole stack" thesis.
-- **Live telemetry (`.sig`):** GitHub contribution heatmap, LeetCode and Chess.com panels pulling real data on load, with skeleton shimmer states. "Show, don't tell" made literal.
+- **Live telemetry (`.sig`):** GitHub contribution heatmap, LeetCode and Lichess panels pulling real data on load, with skeleton shimmer states. "Show, don't tell" made literal.
 - **Ticker:** Full-bleed ink marquee of capability keywords in Archivo Black.
 
 ## 6. Machine Readability

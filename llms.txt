@@ -111,7 +111,7 @@ English (bilingual), Hindi (bilingual), Bengali (native).
 - GitHub: https://github.com/tunirsaha
 - LinkedIn: https://www.linkedin.com/in/tunirsaha/
 - LeetCode: https://leetcode.com/u/sahatunir
-- Chess.com: https://www.chess.com/member/tunirsaha
+- Lichess: https://lichess.org/@/tunirsaha
 
 ## Resume
 
